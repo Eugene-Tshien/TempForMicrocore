@@ -25,7 +25,6 @@ void setup() {
 void loop() {
   if (Serial.available() > 0) {
     inputMessage = Serial.readStringUntil('\n'); 
-    Serial.println("You said: " + inputMessage); 
   }
 
   if (inputMessage.length() > 0){
@@ -42,7 +41,7 @@ void processCommand(String msg) {
   int thirdColon = msg.indexOf(':', secondColon + 1);
 
   if (firstColon == -1 || secondColon == -1 || thirdColon == -1) {
-    Serial.println("Invalid format. Expected CMD:MOTORID:DIRECTION:STEPS");
+    Serial.println("ERR");
     return;
   }
 
@@ -53,15 +52,10 @@ void processCommand(String msg) {
 
   long steps = stepsStr.toInt();
 
-  Serial.print("CMD: "); Serial.println(cmd);
-  Serial.print("MOTORID: "); Serial.println(motorID);
-  Serial.print("DIRECTION: "); Serial.println(direction);
-  Serial.print("STEPS: "); Serial.println(steps);
-
   if (cmd == "MOVE") {
     executeCommand(motorID, direction, steps);
   } else {
-    Serial.println("Unknown command!");
+    Serial.println("ERR");
   }
 
   Serial.println("ACK");
@@ -73,7 +67,7 @@ void executeCommand(String motorID, String direction, long steps) {
   if (motorID == "1") targetMotor = &stepperM1;
   else if (motorID == "2") targetMotor = &stepperM2;
   else {
-    Serial.println("Invalid motor ID!");
+    Serial.println("ERR");
     return;
   }
 
@@ -84,6 +78,6 @@ void executeCommand(String motorID, String direction, long steps) {
     targetMotor->moveTo(targetMotor->currentPosition() - steps);
   }
   else {
-    Serial.println("Invalid direction!");
+    Serial.println("ERR");
   }
 }
